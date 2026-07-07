@@ -37,48 +37,6 @@ export default function FaceExpression() {
     return "😐 Neutral";
   };
 
-
-  function detect() {
-      if (
-        !videoRef.current ||
-        !faceLandmarkerRef.current
-      ) {
-        animationRef.current =
-          requestAnimationFrame(detect);
-        return;
-      }
-
-      const results =
-        faceLandmarkerRef.current.detectForVideo(
-          videoRef.current,
-          performance.now()
-        );
-
-      if (
-        results.faceBlendshapes &&
-        results.faceBlendshapes.length > 0
-      ) {
-        setFaceDetected(true);
-
-        const blendshapes =
-          results.faceBlendshapes[0].categories;
-
-        const face = {};
-
-        blendshapes.forEach((shape) => {
-          face[shape.categoryName] = shape.score;
-        });
-
-        setEmotion(detectEmotion(face));
-      } else {
-        setFaceDetected(false);
-        setEmotion("No Face Detected");
-      }
-
-      animationRef.current =
-        requestAnimationFrame(detect);
-    }
-
   useEffect(() => {
     let stream;
 
@@ -113,7 +71,7 @@ export default function FaceExpression() {
           }
         );
 
-      // detect();
+      detect();
     }
 
     function detect() {
@@ -195,10 +153,6 @@ export default function FaceExpression() {
       </h2>
 
       <h1>{emotion}</h1>
-
-      <button onClick={()=>{
-        
-      }} className="expression-btn">Detect Expresion</button>
     </div>
   );
 }
