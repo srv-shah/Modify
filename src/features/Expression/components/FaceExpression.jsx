@@ -37,6 +37,36 @@ export default function FaceExpression() {
     return "😐 Neutral";
   };
 
+
+  const detectExpression = () => {
+  if (!videoRef.current || !faceLandmarkerRef.current) return;
+
+  const results = faceLandmarkerRef.current.detectForVideo(
+    videoRef.current,
+    performance.now()
+  );
+
+  if (
+    results.faceBlendshapes &&
+    results.faceBlendshapes.length > 0
+  ) {
+    setFaceDetected(true);
+
+    const blendshapes = results.faceBlendshapes[0].categories;
+
+    const face = {};
+
+    blendshapes.forEach((shape) => {
+      face[shape.categoryName] = shape.score;
+    });
+
+    setEmotion(detectEmotion(face));
+  } else {
+    setFaceDetected(false);
+    setEmotion("No Face Detected");
+  }
+};
+
   useEffect(() => {
     let stream;
 
@@ -71,49 +101,9 @@ export default function FaceExpression() {
           }
         );
 
-      detect();
     }
 
-    function detect() {
-      if (
-        !videoRef.current ||
-        !faceLandmarkerRef.current
-      ) {
-        animationRef.current =
-          requestAnimationFrame(detect);
-        return;
-      }
-
-      const results =
-        faceLandmarkerRef.current.detectForVideo(
-          videoRef.current,
-          performance.now()
-        );
-
-      if (
-        results.faceBlendshapes &&
-        results.faceBlendshapes.length > 0
-      ) {
-        setFaceDetected(true);
-
-        const blendshapes =
-          results.faceBlendshapes[0].categories;
-
-        const face = {};
-
-        blendshapes.forEach((shape) => {
-          face[shape.categoryName] = shape.score;
-        });
-
-        setEmotion(detectEmotion(face));
-      } else {
-        setFaceDetected(false);
-        setEmotion("No Face Detected");
-      }
-
-      animationRef.current =
-        requestAnimationFrame(detect);
-    }
+    
 
     init();
 
@@ -153,6 +143,19 @@ export default function FaceExpression() {
       </h2>
 
       <h1>{emotion}</h1>
+
+
+      <button
+        onClick={detectExpression}
+        style={{
+          padding: "12px 24px",
+          fontSize: "18px",
+          cursor: "pointer",
+          borderRadius: "8px",
+        }}
+      >
+        Detect Face Expression
+      </button>
     </div>
   );
 }
