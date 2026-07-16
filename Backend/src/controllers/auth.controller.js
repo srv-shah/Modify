@@ -1,7 +1,9 @@
 const userModel = require("../models/user.model");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-
+const blacklist = require("../models/blacklist.model");
+const blacklistModel = require("../models/blacklist.model");
+const redis = require("../config/cache")
 
 async function loginUser(req, res){
     const {email, password, username} = req.body;
@@ -11,12 +13,12 @@ async function loginUser(req, res){
             { email },
             { username }
         ]
-    })
+    }).select("+password")
     if(!user){
         return res.status(400).json({
             message: "Invalid credentials"
         })
-    }clear
+    }
     
 
     const isPasswordValid = await bcrypt.compare(password, user.password);
@@ -93,5 +95,34 @@ async function registerUser(req, res){
     })
 }
 
+async function getMe(req, res){
+    const user = await userModel.findById(req.user.id)
 
-module.exports = { registerUser, loginUser }
+    res.status(200).json({
+        message: "user fetched sucessfully",
+        user
+    })
+}
+
+async function logout(req, res){
+    const token = req.cookies.token;
+    res.clearCookie("token");
+
+
+    // // blacklisting token in mongodb
+    // await blacklistModel.create({
+    //     token
+    // })
+
+
+    // blacklisting token in Redis
+    await redis.set(token, Date.now().toString())
+
+
+    res.status(201).json({
+        message: "Logout successfully"
+    })
+}
+
+
+module.exports = { registerUser, loginUser, getMe, logout }
