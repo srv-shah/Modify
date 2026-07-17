@@ -6,7 +6,7 @@ const connectDB = () => {
         console.log("connected to databse successfully");
     })
     .catch(err => {
-        console.log("Error while connecting to database");
+        console.log("Error while connecting to database: ", err.message);
         
     })
 }
